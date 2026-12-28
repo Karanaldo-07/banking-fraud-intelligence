@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fraud queue</title>
+    <script src="/plotly.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f8;
+        color: #102039;
+        font:
+          15px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      header {
+        color: white;
+        background: #102039;
+      }
+      main,
+      .wrap {
+        max-width: 1280px;
+        margin: auto;
+        padding: 22px 4%;
+      }
+      .line,
+      nav,
+      .controls,
+      .kpis,
+      .charts {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .stamp,
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+      }
+      .stamp {
+        opacity: 0.8;
+      }
+      h1 {
+        font-size: clamp(29px, 4vw, 42px);
+        letter-spacing: -1.2px;
+        margin: 13px 0 5px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      nav {
+        gap: 24px;
+      }
+      a,
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      nav button {
+        padding: 9px 0;
+        border: none;
+        background: none;
+        color: #ccd4df;
+        border-bottom: 3px solid transparent;
+      }
+      nav .active {
+        color: white;
+        border-bottom-color: white;
+      }
+      header .wrap {
+        padding-bottom: 0;
+      }
+      a {
+        color: white;
+        font-size: 13px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        background: white;
+        border: 1px solid #c3ccd6;
+        border-radius: 6px;
+        padding: 9px 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+      }
+      input[type="range"] {
+        width: 250px;
+        accent-color: #006e77;
+      }
+      input[type="number"] {
+        width: 150px;
+      }
+      .controls {
+        margin-bottom: 18px;
+        align-items: end;
+      }
+      .card,
+      .kpi,
+      article {
+        background: white;
+        border: 1px solid #dce2ea;
+        border-radius: 12px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .kpi {
+        flex: 1 1 155px;
+        border-top: 3px solid #006e77;
+      }
+      .kpi b {
+        display: block;
+        font-size: 29px;
+        letter-spacing: -0.7px;
+        font-variant-numeric: tabular-nums;
+      }
+      .muted,
+      small {
+        color: #536277;
+        font-size: 13px;
+      }
+      .charts {
+        align-items: stretch;
+        margin: 16px 0;
+      }
+      .card {
+        flex: 1 1 365px;
+      }
+      .plot {
+        height: 267px;
+      }
+      article {
+        overflow: auto;
+        margin: 16px 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        white-space: nowrap;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 9px 12px;
+        border-bottom: 1px solid #e5eaf0;
+      }
+      th {
+        background: #f3f6fa;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .note {
+        border-left: 4px solid #006e77;
+        padding: 10px 15px;
+        margin: 16px 0;
+        background: #fff;
+      }
+      button.go {
+        background: #006e77;
+        color: white;
+        border: none;
+      }
+      output {
+        display: block;
+        padding-top: 12px;
+        white-space: pre-wrap;
+      }
+      .error {
+        color: #992e20;
+      }
+      summary {
+        cursor: pointer;
+      }
+      footer {
+        padding: 12px 0 32px;
+      }
+      nav button {
+        border-radius: 0;
+      }
+      button:focus-visible {
+        outline: 3px solid #e2a044;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="line">
+          <span class="eyebrow">Transaction review</span
+          ><a href="/report" download="analysis.json">Download report ↓</a>
+        </div>
+        <div class="line">
+          <h1>Fraud queue</h1>
+          <span class="stamp">EUROPE / SEP 2013</span>
+        </div>
+        <nav>
+          <button class="active" onclick="show(0)">Threshold explorer</button
+          ><button onclick="show(1)">Score a transaction</button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div id="view">Loading analysis…</div>
+      <footer class="muted">
+        ULB • Anonymized historical benchmark. Scores are uncalibrated.
+        Portfolio prototype only, unsuitable for banking operations.
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        view = $("view"),
+        ink = "#102039",
+        a = "#006e77",
+        b = "#c94b30",
+        fmt = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 }),
+        pct = (x) => (100 * x).toFixed(1) + "%",
+        esc = (x) =>
+          String(x)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;");
+      const cards = (rows) =>
+        '<div class="kpis">' +
+        rows
+          .map(
+            ([name, value, hint]) =>
+              '<div class="kpi"><span class="muted">' +
+              name +
+              "</span><b>" +
+              value +
+              "</b><small>" +
+              hint +
+              "</small></div>",
+          )
+          .join("") +
+        "</div>";
+      function charts(x, y) {
+        return (
+          '<div class="charts">' +
+          [x, y]
+            .map(
+              (z, i) =>
+                '<div class="card"><h2>' +
+                z +
+                '</h2><div class="plot" id="p' +
+                i +
+                '"></div></div>',
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function table(title, cols, rows) {
+        return (
+          "<article><h2>" +
+          title +
+          "</h2><table><thead><tr>" +
+          cols.map((c) => "<th>" + esc(c) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                "<tr>" +
+                r.map((v) => "<td>" + esc(v) + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table></article>"
+        );
+      }
+      function plot(i, data, more = {}) {
+        Plotly.react(
+          "p" + i,
+          data,
+          {
+            font: { family: "Segoe UI, Arial", color: ink },
+            margin: { l: 52, r: 22, t: 10, b: 50 },
+            colorway: [a, b, "#64748b", "#a58134"],
+            legend: { orientation: "h", y: -0.22 },
+            yaxis: { gridcolor: "#e5eaf0", rangemode: "tozero" },
+            ...more,
+          },
+          { displayModeBar: false, responsive: true },
+        );
+      }
+      function series(name, x, y, type = "bar") {
+        return { name, x, y, type, mode: "lines+markers", marker: { size: 5 } };
+      }
+      let d;
+      function show(i) {
+        document
+          .querySelectorAll("nav button")
+          .forEach((el, j) => el.classList.toggle("active", j === i));
+        if (d) render(i);
+      }
+
+      function render(i) {
+        if (i) {
+          view.innerHTML =
+            '<article><h2>Transaction sandbox</h2><p>Enter 28 anonymized PCA coordinates in order. The zero vector is a synthetic starting point. Never enter card numbers.</p><label>Amount<input id="amount" type="number" min="0" value="125"></label><label>V1 through V28, comma separated<textarea id="values">' +
+            Array(28).fill(0).join(", ") +
+            '</textarea></label><button class="go" onclick="score()">Score transaction</button><output id="result"></output></article>';
+          return;
+        }
+        view.innerHTML =
+          '<div class="controls"><label>Simulate a test threshold<input type="range" min="0" max="' +
+          (d.curve.length - 1) +
+          '" value="' +
+          d.curve.findIndex((x) => x.threshold === d.test.threshold) +
+          '" id="cut" oninput="update()"></label><span id="value"></span><button onclick="render(0)">Validation setting</button></div><div id="stats"></div>' +
+          charts(
+            "Precision vs recall · test",
+            "Fraud count by elapsed hour · full sample",
+          ) +
+          '<div id="counts"></div>' +
+          table(
+            "Validation · maximum F1 per model",
+            ["Model", "Avg precision", "Precision", "Recall", "F1"],
+            d.validation.map((x) => [
+              x.model,
+              x.ap.toFixed(4),
+              pct(x.precision),
+              pct(x.recall),
+              x.f1.toFixed(3),
+            ]),
+          );
+        update();
+        plot(1, [
+          series(
+            "Frauds",
+            d.hourly.map((x) => x.hour),
+            d.hourly.map((x) => x.frauds),
+          ),
+        ]);
+      }
+      function update() {
+        let m = d.curve[+$("cut").value];
+        $("value").textContent =
+          m.threshold.toPrecision(10) + " • " + d.selected;
+        $("stats").innerHTML = cards([
+          ["Review queue", fmt(m.alerts), "92,198 test transactions"],
+          ["Precision", pct(m.precision), fmt(m.fp) + " false alerts"],
+          ["Recall", pct(m.recall), fmt(m.fn) + " missed frauds"],
+          [
+            "Average precision",
+            d.test.ap.toFixed(3),
+            "Across all score cutoffs",
+          ],
+        ]);
+        $("counts").innerHTML =
+          '<div class="note">At this cutoff analysts would find <b>' +
+          m.tp +
+          " frauds</b> and clear " +
+          fmt(m.tn) +
+          " legitimate transactions automatically. Simulation only. The recorded result uses validation F1.</div>";
+        plot(
+          0,
+          [
+            series(
+              "Thresholds",
+              d.curve.map((x) => x.recall),
+              d.curve.map((x) => x.precision),
+              "scatter",
+            ),
+            {
+              name: "Selected",
+              x: [m.recall],
+              y: [m.precision],
+              type: "scatter",
+              mode: "markers",
+              marker: { size: 13, color: b },
+            },
+          ],
+          {
+            xaxis: {
+              title: { text: "Recall" },
+              range: [0, 1.01],
+              tickformat: ".0%",
+            },
+            yaxis: { range: [0, 1.05], tickformat: ".0%" },
+            showlegend: false,
+          },
+        );
+      }
+      async function score() {
+        $("result").textContent = "Scoring…";
+        try {
+          const v = $("values")
+            .value.split(",")
+            .map((x) => (x.trim() === "" ? null : Number(x)));
+          const r = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              amount: $("amount").valueAsNumber,
+              components: v,
+            }),
+          });
+          if (!r.ok)
+            throw Error(
+              r.status === 503
+                ? "Train model first."
+                : "Use a non-negative amount and exactly 28 numbers.",
+            );
+          const z = await r.json();
+          $("result").textContent =
+            "Ranking score " +
+            z.score.toPrecision(8) +
+            " • " +
+            (z.alert ? "Flagged" : "Below review threshold") +
+            "\nScore minus score with each input reset to its training median\n" +
+            Object.entries(z.drivers)
+              .map(([k, v]) => k + "   " + v.toPrecision(4))
+              .join("\n");
+        } catch (e) {
+          $("result").textContent = e.message;
+        }
+      }
+      fetch("/report")
+        .then((r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then((data) => {
+          d = data;
+          show(0);
+        })
+        .catch(
+          () =>
+            (view.innerHTML =
+              '<p class="error">Analysis unavailable. Run python pipeline.py and reload.</p>'),
+        );
+    </script>
+  </body>
+</html>
