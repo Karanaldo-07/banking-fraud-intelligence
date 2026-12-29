@@ -1,4 +1,4 @@
-# Banking fraud detection and alert triage · interview practice
+# Interview guide · Card Fraud Detection and Alert Prioritization
 
 ## 30 seconds
 

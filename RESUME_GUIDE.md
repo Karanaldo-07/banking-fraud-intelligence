@@ -1,8 +1,8 @@
-# Banking fraud detection and alert triage
+# Card Fraud Detection and Alert Prioritization
 
 A review team has limited capacity. This prototype ranks anonymized transactions and shows how many false alarms and missed frauds accompany each cutoff.
 
-List under personal projects. This is AI-assisted work. Use these bullets after reproducing the results and checking that you can explain the code. No employment or production deployment is implied.
+List under personal projects. Use these bullets after reproducing the results and checking that you can explain the code. No employment or production deployment is implied.
 
 - Developed a chronological fraud benchmark on 284,807 raw card transactions.
 - Evaluated three approaches and measured 85.3% precision at 56.1% recall on the final period.

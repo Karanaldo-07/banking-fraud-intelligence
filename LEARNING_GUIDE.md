@@ -1,4 +1,4 @@
-# Learn Banking fraud detection and alert triage
+# Learning guide · Card Fraud Detection and Alert Prioritization
 
 Start with Python functions, DataFrame indexing, HTTP and basic probability. Review scikit-learn, class weighting, precision–recall analysis, joblib. Keep a copy of the baseline report before experimenting.
 

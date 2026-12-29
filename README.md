@@ -1,4 +1,4 @@
-# Banking fraud detection and alert triage
+# Card Fraud Detection and Alert Prioritization
 
 A review team has limited capacity. This prototype ranks anonymized transactions and shows how many false alarms and missed frauds accompany each cutoff.
 
@@ -60,4 +60,6 @@ Local pytest run — 5 passed, 1 warning in 3.70s. Edge was used to exercise the
 
 [Learning path](LEARNING_GUIDE.md) · [Interview practice](INTERVIEW_GUIDE.md) · [Résumé notes](RESUME_GUIDE.md)
 
-[Karan Sampat Bise](https://github.com/Karanaldo-07) · AI-assisted portfolio project · [MIT code license](LICENSE)
+[Karan Sampat Bise](https://github.com/Karanaldo-07) · [MIT code license](LICENSE)
+
+**Machine Learning Project** · Personal portfolio work. AI tools supported development and documentation.
