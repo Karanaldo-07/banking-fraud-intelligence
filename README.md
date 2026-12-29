@@ -43,6 +43,8 @@ uv venv --python 3.12 --seed
 
 Install uv first or use `python -m venv .venv` with Python 3.12 instead of line one. On Linux use `python3.12 -m venv .venv` and `.venv/bin/python`. Open [the dashboard](http://127.0.0.1:8000) and [interactive API docs](http://127.0.0.1:8000/docs). Stop with Ctrl+C. The report is included for quick viewing. Run the pipeline before testing all features. Use `python source.py` in the activated environment to refresh the pinned input. Investigate any checksum change before updating it. Restart the server after rebuilding. Only load artifacts generated locally. The container downloads the pinned dataset and trains at startup. The Docker job in GitHub Actions checks permissions, training and the live service.
 
+GitHub Actions runs `python pipeline.py` before pytest. The pipeline downloads the checksum-pinned dataset and trains the model from scratch. The job checks the generated files and fails if any test skips or if `test_batch` is missing. To exercise batch scoring locally, run the pipeline first with network access. The files under `.cache/` stay on the runner.
+
 Move the threshold slider, then restore the validation setting. In Score a transaction, try a synthetic vector. POST /predict accepts an amount and 28 ordered components. POST /batch accepts 1–100 such objects. The five largest signed changes compare the score with one feature reset to its training median.
 
 ## Validation and scope
