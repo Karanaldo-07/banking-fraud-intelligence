@@ -47,7 +47,7 @@ Move the threshold slider, then restore the validation setting. In Score a trans
 
 ## Validation and scope
 
-Local pytest run — 5 passed, 1 warning in 3.70s. Edge was used to exercise the local interface. Hosted checks run separately. Portfolio prototype only. Two days cannot establish stability. PCA obscures meaning and its upstream fit cannot be audited here. Median substitution shows sensitivity, not causation. No live banking use.
+Local pytest run — 5 passed with warnings treated as errors. Edge was used to exercise the local interface. Hosted checks run separately. Portfolio prototype only. Two days cannot establish stability. PCA obscures meaning and its upstream fit cannot be audited here. Median substitution shows sensitivity, not causation. No live banking use.
 
 **Next experiment** — Compare cost-weighted cutoffs on a new validation period with a fixed daily review budget.
 
